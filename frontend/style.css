@@ -1,0 +1,30 @@
+html {
+    color: #cd5719;
+    background-color: #b23602;
+}
+
+.content {
+    background-color: #eed8c1;
+    border-radius: 1em;
+    margin: auto;
+    width: fit-content;
+    padding: 1em;
+    box-shadow: 0.8em 0.5em 0.3em 0.7em #462708;
+}
+
+.image-box {
+    border: dashed;
+    border-color: #cd5719;
+    width: 32em;
+    height: 16em;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+button {
+    background-color: #cd5719;
+    color: #eed8c1;
+    border-radius: 1em;
+    padding: 0.7em 1em 0.7em 1em;
+}
