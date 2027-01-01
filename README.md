@@ -9,7 +9,7 @@ understanding and improving the neural net
 https://chatgpt.com/share/6b380724-2ec8-83eb-95a1-43e682038b96<br>
 
 ## The Backend
-fastapi with tensorflow for the classifier
+fastapi and pytorch
 
 ## The frontend
 plain HTML because js frameworks are overrated.
