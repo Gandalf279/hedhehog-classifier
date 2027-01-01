@@ -11,7 +11,7 @@ if device.type == "cuda":
     print(f"GPU: {torch.cuda.get_device_name(0)}")
 
 DS_PATH = 'data/hedgehogs'
-EPOCHS = 100
+EPOCHS = 150
 PATH = f'{time():.0f}_hedgehog_cnn.pt'
 DROPOUT = 0.6
 LR = 0.0015
@@ -226,4 +226,4 @@ print("Export model?")
 choice = input("y/n >")
 
 if choice == 'y':
-    torch.save(net, "hedgehog.pt")
+    torch.save(net.state_dict(), "hedgehog.pt")

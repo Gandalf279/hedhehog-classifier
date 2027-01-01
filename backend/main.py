@@ -1,5 +1,5 @@
 from fastapi import FastAPI, HTTPException
-from ai import recognize_hedgehog
+from ai import recognize_hedgehog, transform_image
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
@@ -16,6 +16,7 @@ origins = [
     "http://localhost",
     "http://localhost:8080",
     "http://localhost:5500",
+    "http://127.0.0.1:5500",
     "*",
 ]
 
@@ -37,6 +38,7 @@ async def getLeaderboard():
 
 @app.post("/isitahedgehog")
 async def isitahedgehog(data: HedgehogRequest): # Needs username and image in the body
-    result = recognize_hedgehog(data.img)
+    result, confidence = recognize_hedgehog(transform_image(data.img))
+    print(confidence, result)
     addToLeaderboard(data.name, result)
     return result

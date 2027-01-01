@@ -45,6 +45,9 @@ imageBox.addEventListener("drop", () => {
     handleImage(file)
 })
 
+retryButton.addEventListener('click', () => {
+    window.location.reload()
+})
 
 function displayImageName(name) {
     imageNameLabel.hidden = false;
@@ -80,7 +83,7 @@ async function handleImage(file) {
 
         formBox.hidden = true;
         resultBox.hidden = false;
-        if (result == true) {
+        if (result == "yes") {
         resultTrue.hidden = false;
         } else {
         resultFalse.hidden = false;
