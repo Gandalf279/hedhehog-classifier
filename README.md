@@ -2,9 +2,11 @@
 
 ## AI usage
 finding a training data set
-https://chatgpt.com/share/6b357309-7514-83eb-b81d-0eedaaf450f7
+https://chatgpt.com/share/6b357309-7514-83eb-b81d-0eedaaf450f7 <br>
 some javascript help
-https://chatgpt.com/c/6b357f07-eb7c-83eb-8210-3e01ff553c1c
+https://chatgpt.com/c/6b357f07-eb7c-83eb-8210-3e01ff553c1c<br>
+understanding and improving the neural net
+https://chatgpt.com/share/6b380724-2ec8-83eb-95a1-43e682038b96<br>
 
 ## The Backend
 fastapi with tensorflow for the classifier

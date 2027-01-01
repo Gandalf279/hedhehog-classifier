@@ -1,0 +1,15 @@
+81.132  no dropout,     avgpool 4x4
+83.962  dropout 0.2,    avgpool 4x4
+84.906  dropout 0.5,    avgpool 4x4
+82.642  dropout 0.5,    avgpool 4x4,    lr=0.001,     weight_decay=0.00001
+84.528  dropout 0.5,    avgpool 4x4,    lr=0.001,     weight_decay=0.00001
+83.774  dropout 0.5,    avgpool 4x4,    lr=0.001,     weight_decay=0.00001
+85.660  dropout 0.5,    avgpool 4x4,    lr=0.001,     weight_decay=0.00001,         epochs=50
+82.075  dropout 0.5,    avgpool 4x4,    lr=0.001,     weight_decay=0.00001,         epochs=100
+75.283  dropout 0.5,    avgpool 4x4,    lr=0.1,         weight_decay=0.00001,       epochs=100
+75.283  dropout 0.5,    avgpool 4x4,    lr=0.15,        weight_decay=0.00001,       epochs=100,     additional training data augmentation
+86.792  dropout 0.5,    avgpool 4x4,    lr=0.0015,     weight_decay=0.00001,        epochs=100,     additional training data augmentation
+86.604  dropout 0.7,    avgpool 4x4,    lr=0.0015,     weight_decay=0.00001,        epochs=100,     additional training data augmentation
+86.981  dropout 0.6,    avgpool 4x4,    lr=0.0015,     weight_decay=0.0001,         epochs=100,     batchsize=64,     additional training data augmentation
+86.981  dropout 0.6,    avgpool 8x8,    lr=0.002,       weight_decay=0.0001,        epochs=100,     batchsize=64,     additional training data augmentation
+86.415  dropout 0.6,    avgpool 4x4,    lr=0.002,       weight_decay=0.0001,        epochs=100,     batchsize=64,     additional training data augmentation
