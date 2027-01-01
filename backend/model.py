@@ -13,6 +13,9 @@ class HedgehogCNN(nn.Module):
             kernel_size=3,
             padding=1
         )                                               # 32x16x64x64
+
+        self.bn1 = nn.BatchNorm2d(16)
+
         self.relu1 = nn.ReLU()
                                      
         self.pool1 = nn.MaxPool2d(kernel_size=2)        # 32x16x32x32
@@ -23,9 +26,23 @@ class HedgehogCNN(nn.Module):
             kernel_size=3,
             padding=1
         )                                               # 32x32x32x32
+
+        self.bn2 = nn.BatchNorm2d(32)
+
         self.relu2 = nn.ReLU()
 
-        self.pool2 = nn.MaxPool2d(2)                    # 32x32x16x16
+        self.conv3 = nn.Conv2d(
+            in_channels=32,
+            out_channels=64,
+            kernel_size=3,
+            padding=1
+        )                                               # 32x64x64x64
+
+        self.bn3 = nn.BatchNorm2d(16)
+
+        self.relu3= nn.ReLU()
+                                        
+        self.pool2 = nn.MaxPool2d(kernel_size=2)
 
         self.avgpool = nn.AdaptiveAvgPool2d((SIZE, SIZE)) 
 
@@ -35,15 +52,17 @@ class HedgehogCNN(nn.Module):
 
         self.dropout = nn.Dropout(p=DROPOUT)
 
-        self.relu3 = nn.ReLU()
+        self.relu4 = nn.ReLU()
 
         self.linear2 = nn.Linear(64, 2)                 # 32x2
 
     def forward(self,x):
         x = self.conv1(x)
+        x = self.bn1(x)
         x = self.relu1(x)
         x = self.pool1(x)
         x = self.conv2(x)
+        x = self.bn2(x)
         x = self.relu2(x)
         x = self.pool2(x)
         x = self.avgpool(x)

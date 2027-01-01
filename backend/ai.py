@@ -7,7 +7,7 @@ import base64
 import io
 
 model = HedgehogCNN()
-model.load_state_dict(torch.load("best_1798836803_hedgehog_cnn.pt", weights_only=True))
+model.load_state_dict(torch.load("hedgehog.pt", weights_only=True))
 
 model.eval()
 
@@ -26,7 +26,7 @@ def recognize_hedgehog(image):
         prediction = torch.argmax(probabilities, dim=1).item()
         confidence = probabilities[0][prediction].item()
     
-        classification = "yes" if prediction == 1 else "no"
+        classification = "yes" if prediction == 0 else "no"
     
         return classification, confidence
 

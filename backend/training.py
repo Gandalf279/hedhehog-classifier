@@ -1,9 +1,8 @@
 import torch
 import torch.nn as nn
 from torchvision import datasets, transforms
-from torch.utils.data import DataLoader
+from torch.utils.data import DataLoader, WeightedRandomSampler
 from time import perf_counter, time
-from model import HedgehogCNN
 
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 print(f"Using device: {device}")
@@ -11,12 +10,12 @@ if device.type == "cuda":
     print(f"GPU: {torch.cuda.get_device_name(0)}")
 
 DS_PATH = 'data/hedgehogs'
-EPOCHS = 150
 PATH = f'{time():.0f}_hedgehog_cnn.pt'
-DROPOUT = 0.6
-LR = 0.0015
-DECAY = 0.0001
-PATIENCE = 2
+EPOCHS = 30
+DROPOUT = 0.3
+LR = 0.001
+DECAY = 0.0005
+PATIENCE = 7
 BATCH_SIZE = 64
 SIZE = 4
 
@@ -28,16 +27,33 @@ transform = transforms.Compose([
     transforms.ToTensor()
 ])
 
-train_transform = transforms.Compose([                      # Some random transformations because overfitting and stuff
-    transforms.RandomHorizontalFlip(),
-    transforms.RandomRotation(10),
-    transforms.RandomGrayscale(),
-    transforms.RandomAdjustSharpness(1.3, p=0.2),
-    transforms.RandomAdjustSharpness(0.7, p=0.2),
-    transforms.ColorJitter(brightness=0.2, contrast=0.2),
+train_transform = transforms.Compose([
+    transforms.RandomResizedCrop(
+        64,
+        scale=(0.75, 1.0),
+        ratio=(0.9, 1.1)
+    ),
+    transforms.RandomHorizontalFlip(p=0.5),
+    transforms.RandomVerticalFlip(p=0.1),
+    transforms.RandomRotation(15),
 
-    transforms.ToTensor()
+    transforms.ColorJitter(
+        brightness=0.3,
+        contrast=0.3,
+        saturation=0.2,
+        hue=0.05
+    ),
+
+    transforms.RandomGrayscale(p=0.05),
+
+    transforms.ToTensor(),
+
+    transforms.RandomErasing(
+        p=0.2,
+        scale=(0.02, 0.15)
+    )
 ])
+
 
 ###########################################
 ##### INITIALIZING DATASETS & LOADERS #####
@@ -58,12 +74,29 @@ testset = datasets.ImageFolder(
     transform=transform
 )
 
+class_counts = torch.bincount(
+    torch.tensor(trainset.targets)
+)
+
+class_weights = 1.0 / class_counts.float()
+sample_weights = [
+    class_weights[label].item()
+    for label in trainset.targets
+]
+
+sampler = WeightedRandomSampler(
+    weights=sample_weights,
+    num_samples=len(sample_weights),
+    replacement=True
+)
+
 
 trainloader = DataLoader(
     trainset,
     batch_size=BATCH_SIZE,
-    shuffle=True,
-    pin_memory=True
+    shuffle=False,
+    pin_memory=True,
+    sampler=sampler
 )
 valloader = DataLoader(
     valset,
@@ -92,9 +125,95 @@ print(Counter(testset.targets))
 print("Class mapping:")
 print(trainset.class_to_idx)
 
+from collections import Counter
+
+def print_distribution(dataset, name):
+    counts = Counter(dataset.targets)
+
+    print(f"\n{name}:")
+    for class_name, class_idx in dataset.class_to_idx.items():
+        print(f"  {class_name}: {counts[class_idx]} images")
+
+    print(f"  Total: {len(dataset)} images")
+
+
+print_distribution(trainset, "Training")
+print_distribution(valset, "Validation")
+print_distribution(testset, "Test")
+
 ###########################
 ##### MODEL STRUCTURE #####
 ###########################
+
+class HedgehogCNN(nn.Module):
+    def __init__(self):
+        super().__init__()                              # 32x3x64x64
+        self.conv1 = nn.Conv2d(
+            in_channels=3,
+            out_channels=16,
+            kernel_size=3,
+            padding=1
+        )                                               # 32x16x64x64
+
+        self.bn1 = nn.BatchNorm2d(16)
+
+        self.relu1 = nn.ReLU()
+                                     
+        self.pool1 = nn.MaxPool2d(kernel_size=2)        # 32x16x32x32
+
+        self.conv2 = nn.Conv2d(
+            in_channels=16,
+            out_channels=32,
+            kernel_size=3,
+            padding=1
+        )                                               # 32x32x32x32
+
+        self.bn2 = nn.BatchNorm2d(32)
+
+        self.relu2 = nn.ReLU()
+
+        self.conv3 = nn.Conv2d(
+            in_channels=32,
+            out_channels=64,
+            kernel_size=3,
+            padding=1
+        )                                               # 32x64x64x64
+
+        self.bn3 = nn.BatchNorm2d(16)
+
+        self.relu3= nn.ReLU()
+                                        
+        self.pool2 = nn.MaxPool2d(kernel_size=2)
+
+        self.avgpool = nn.AdaptiveAvgPool2d((SIZE, SIZE)) 
+
+        self.flatten = nn.Flatten()                     # 32x(32*4*4=512)
+
+        self.linear1 = nn.Linear(32*SIZE*SIZE, 64)          # 32x64
+
+        self.dropout = nn.Dropout(p=DROPOUT)
+
+        self.relu4 = nn.ReLU()
+
+        self.linear2 = nn.Linear(64, 2)                 # 32x2
+
+    def forward(self,x):
+        x = self.conv1(x)
+        x = self.bn1(x)
+        x = self.relu1(x)
+        x = self.pool1(x)
+        x = self.conv2(x)
+        x = self.bn2(x)
+        x = self.relu2(x)
+        x = self.pool2(x)
+        x = self.avgpool(x)
+        x = self.flatten(x)
+        x = self.linear1(x)
+        x = self.dropout(x)
+        x = self.relu3(x)
+        x = self.linear2(x)
+        return x
+
 
 
 print("Initializing and testing model...")
