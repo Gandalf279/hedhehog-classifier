@@ -2,12 +2,11 @@ from model import HedgehogCNN
 import torch
 from PIL import Image
 from torchvision import transforms
-from model import HedgehogCNN
 import base64
 import io
 
 model = HedgehogCNN()
-model.load_state_dict(torch.load("hedgehog.pt", weights_only=True))
+model.load_state_dict(torch.load("hedgehog.pt", weights_only=True, map_location='cpu'))
 
 model.eval()
 
