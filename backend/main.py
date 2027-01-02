@@ -2,9 +2,21 @@ from fastapi import FastAPI, HTTPException
 from ai import recognize_hedgehog, transform_image
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
+import json
 
-def addToLeaderboard(name, value):
-    print('a')
+LEADERBOARD_JSON = 'data.json' # YES i am using a json file as a production database, PLEASE don't judge me, you have done it too.
+
+def incrementLeaderboard(name):
+    if name == "":
+        name = "anonymous"
+    with open(LEADERBOARD_JSON, 'r') as f:
+        data = json.load(f)
+
+    data[name] = data.get(name, 0) + 1
+
+    with open(LEADERBOARD_JSON, 'w') as f:
+        json.dump(data, f, indent=4)
+
 
 class HedgehogRequest(BaseModel):
     name: str
@@ -28,17 +40,15 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-@app.get("/")
-async def root():
-    return {"message": "Hello World"}
-
 @app.get("/leaderboard")
 async def getLeaderboard():
-    raise HTTPException(status_code=501, detail="Not Implemented yet!")
+    data = json.loads(open(LEADERBOARD_JSON).read())
+    return(data)
 
 @app.post("/isitahedgehog")
 async def isitahedgehog(data: HedgehogRequest): # Needs username and image in the body
     result, confidence = recognize_hedgehog(transform_image(data.img))
+    if result == "yes":
+        incrementLeaderboard(data.name)
     print(confidence, result)
-    addToLeaderboard(data.name, result)
     return result

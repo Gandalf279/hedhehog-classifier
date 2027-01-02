@@ -46,7 +46,8 @@ imageBox.addEventListener("drop", () => {
 })
 
 retryButton.addEventListener('click', () => {
-    window.location.reload()
+    console.log("asd")
+    //window.location.reload()
 })
 
 function displayImageName(name) {
