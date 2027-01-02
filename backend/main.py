@@ -30,6 +30,7 @@ origins = [
     "http://localhost:5500",
     "http://127.0.0.1:5500",
     "*",
+    "https://hedgehog.wirkaufenralfschuhmacher.de",
 ]
 
 app.add_middleware(
