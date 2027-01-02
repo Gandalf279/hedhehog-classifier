@@ -43,12 +43,12 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-@app.get("/leaderboard")
+@app.get("/api/leaderboard")
 async def getLeaderboard():
     data = json.loads(open(LEADERBOARD_JSON).read())
     return(data)
 
-@app.post("/isitahedgehog")
+@app.post("/api/isitahedgehog")
 async def isitahedgehog(data: HedgehogRequest): # Needs username and image in the body
     result, confidence = recognize_hedgehog(transform_image(data.img))
     if result == "yes":
