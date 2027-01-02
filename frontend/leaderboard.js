@@ -1,7 +1,7 @@
 const leaderboardList = document.getElementById('leaderboard-list');
 
 async function initLeaderboard() {
-    const response = await fetch('https://hedgehog.wirkaufenralfschuhmacher.de/leaderboard');
+    const response = await fetch('https://hedgehog.wirkaufenralfschuhmacher.de/api/leaderboard');
     const data = await response.json();
     console.log(data);
 
