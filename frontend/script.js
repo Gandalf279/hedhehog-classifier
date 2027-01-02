@@ -73,7 +73,7 @@ async function handleImage(file) {
         
         
         // ask the backend whether there is a hedgehog or not
-        const response = await fetch("/isitahedgehog", {
+        const response = await fetch("https://hedgehog.wirkaufenralfschuhmacher.de/isitahedgehog", {
             method: "POST",
             headers: { "Content-Type": "application/json"},
             body: JSON.stringify({ 'name': userNameInput.value, 'img': base64}),
